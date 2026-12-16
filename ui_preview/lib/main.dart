@@ -602,7 +602,7 @@ class _DashboardPageState extends State<_DashboardPage> {
         icon: Icon(widget.running ? Icons.pause : Icons.play_arrow),
         label: Text(
           widget.running ? '01:23:45' : '启动',
-          style: _numStyle(context, 15, color: scheme.surface),
+          style: _numStyle(context, 15, color: scheme.onPrimary),
         ),
       ),
       body: LayoutBuilder(

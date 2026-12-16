@@ -238,12 +238,12 @@ class AppTheme {
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: scheme.onSurfaceVariant),
       ),
-      // 启动按钮：黑白反色方块，不用彩色大药丸
+      // 启动按钮：强调色实心 + 投影，全局最醒目的一个元素
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: scheme.onSurface,
-        foregroundColor: scheme.surface,
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 4,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
