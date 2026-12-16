@@ -141,12 +141,14 @@ class ApplicationState extends ConsumerState<Application> {
             pageTransitionsTheme: _pageTransitionsTheme,
             colorScheme: _getAppColorScheme(brightness: Brightness.light),
             floatingActionButtonTheme: AppTheme.fabTheme(Brightness.light),
+            navigationRailTheme: AppTheme.railTheme(Brightness.light),
           ),
           darkTheme: ThemeData(
             useMaterial3: true,
             pageTransitionsTheme: _pageTransitionsTheme,
             colorScheme: _getAppColorScheme(brightness: Brightness.dark),
             floatingActionButtonTheme: AppTheme.fabTheme(Brightness.dark),
+            navigationRailTheme: AppTheme.railTheme(Brightness.dark),
           ),
           home: child!,
         );

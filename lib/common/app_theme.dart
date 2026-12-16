@@ -28,8 +28,8 @@ class AppTheme {
     onPrimaryContainer: Color(0xFF0A2A5E),
     secondary: Color(0xFF525252),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFE3EDFF),
-    onSecondaryContainer: Color(0xFF0B2A5B),
+    secondaryContainer: Color(0xFFECEEF1),
+    onSecondaryContainer: Color(0xFF111111),
     tertiary: Color(0xFF737373),
     onTertiary: Color(0xFFFFFFFF),
     tertiaryContainer: Color(0xFFF0F0F0),
@@ -66,8 +66,8 @@ class AppTheme {
     onPrimaryContainer: Color(0xFFD6E6FF),
     secondary: Color(0xFFA3A3A3),
     onSecondary: Color(0xFF111111),
-    secondaryContainer: Color(0xFF16305E),
-    onSecondaryContainer: Color(0xFFD6E6FF),
+    secondaryContainer: Color(0xFF232323),
+    onSecondaryContainer: Color(0xFFEDEDED),
     tertiary: Color(0xFF8A8A8A),
     onTertiary: Color(0xFF111111),
     tertiaryContainer: Color(0xFF1F1F1F),
@@ -96,12 +96,29 @@ class AppTheme {
     surfaceTint: Colors.transparent,
   );
 
-  /// 启动/暂停按钮：强调色实心白字（只改颜色，形状保持原版）
+  /// 悬浮按钮：白/深灰底 + 发丝边 + 蓝色图标，不用整块饱和蓝
   static FloatingActionButtonThemeData fabTheme(Brightness brightness) {
     final scheme = AppTheme.scheme(brightness);
     return FloatingActionButtonThemeData(
-      backgroundColor: scheme.primary,
-      foregroundColor: scheme.onPrimary,
+      backgroundColor: brightness == Brightness.light
+          ? scheme.surfaceContainerLowest
+          : scheme.surfaceContainer,
+      foregroundColor: scheme.primary,
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant),
+      ),
+    );
+  }
+
+  /// 桌面侧栏：选中无药丸，图标变蓝、文字加粗
+  static NavigationRailThemeData railTheme(Brightness brightness) {
+    final scheme = AppTheme.scheme(brightness);
+    return NavigationRailThemeData(
+      indicatorColor: Colors.transparent,
+      selectedIconTheme: IconThemeData(color: scheme.primary),
+      unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
     );
   }
 }

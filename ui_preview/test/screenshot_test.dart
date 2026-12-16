@@ -124,4 +124,13 @@ void main() {
       'frame': 'mobile',
     });
   });
+  testWidgets('blue-mobile-light-dashboard', (tester) async {
+    await shot(tester, 'blue-mobile-light-dashboard', const Size(420, 880), {
+      'theme': 'light',
+      'accent': 'blue',
+      'page': 'dashboard',
+      'frame': 'mobile',
+    });
+  });
+
 }

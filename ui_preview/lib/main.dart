@@ -597,12 +597,47 @@ class _DashboardPageState extends State<_DashboardPage> {
           icon: const Icon(Icons.edit_outlined),
         ),
       ],
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: widget.onToggleRunning,
-        icon: Icon(widget.running ? Icons.pause : Icons.play_arrow),
-        label: Text(
-          widget.running ? '01:23:45' : '启动',
-          style: _numStyle(context, 15, color: scheme.onPrimary),
+      floatingActionButton: Material(
+        color: scheme.brightness == Brightness.light
+            ? scheme.surfaceContainerLowest
+            : scheme.surfaceContainer,
+        shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+        elevation: 3,
+        shadowColor: Colors.black.withValues(
+          alpha: scheme.brightness == Brightness.light ? 0.12 : 0.5,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onToggleRunning,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Container(
+                  height: 40,
+                  width: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    widget.running ? Icons.pause : Icons.play_arrow,
+                    color: scheme.onPrimary,
+                    size: 22,
+                  ),
+                ),
+              ),
+              if (widget.running) ...[
+                Text(
+                  '01:23:45',
+                  style: _numStyle(context, 15, color: scheme.onSurface),
+                ),
+                const SizedBox(width: 20),
+              ],
+            ],
+          ),
         ),
       ),
       body: LayoutBuilder(
