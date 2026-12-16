@@ -133,4 +133,21 @@ void main() {
     });
   });
 
+  testWidgets('blue-mobile-light-proxies', (tester) async {
+    await shot(tester, 'blue-mobile-light-proxies', const Size(420, 880), {
+      'theme': 'light',
+      'accent': 'blue',
+      'page': 'proxies',
+      'frame': 'mobile',
+    });
+  });
+
+  testWidgets('blue-mobile-light-profiles', (tester) async {
+    await shot(tester, 'blue-mobile-light-profiles', const Size(420, 880), {
+      'theme': 'light',
+      'accent': 'blue',
+      'page': 'profiles',
+      'frame': 'mobile',
+    });
+  });
 }

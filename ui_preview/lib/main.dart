@@ -564,6 +564,56 @@ TextStyle _numStyle(
   );
 }
 
+/// 三个页面右下角统一的胶囊按钮：白/深灰底 + 发丝边 + 蓝色圆标 + 黑字。
+/// 主页是播放/暂停标 + 计时，代理是延迟测试，配置是添加配置。
+class _PillFab extends StatelessWidget {
+  const _PillFab({
+    required this.icon,
+    required this.label,
+    required this.onPressed,
+  });
+
+  final Widget icon;
+  final Widget label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final isLight = scheme.brightness == Brightness.light;
+    return Material(
+      color: isLight ? scheme.surfaceContainerLowest : scheme.surfaceContainer,
+      shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+      elevation: 3,
+      shadowColor: Colors.black.withValues(alpha: isLight ? 0.12 : 0.5),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(8),
+              child: Container(
+                height: 40,
+                width: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: scheme.primary,
+                  shape: BoxShape.circle,
+                ),
+                child: icon,
+              ),
+            ),
+            label,
+            const SizedBox(width: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 仪表盘：卡片顺序与原版 defaultDashboardWidgets 一致
 // 网络速度 / 系统代理 / 虚拟网卡 / 出站模式 / 网络检测 / 流量统计 / 内网 IP
@@ -597,48 +647,19 @@ class _DashboardPageState extends State<_DashboardPage> {
           icon: const Icon(Icons.edit_outlined),
         ),
       ],
-      floatingActionButton: Material(
-        color: scheme.brightness == Brightness.light
-            ? scheme.surfaceContainerLowest
-            : scheme.surfaceContainer,
-        shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
-        elevation: 3,
-        shadowColor: Colors.black.withValues(
-          alpha: scheme.brightness == Brightness.light ? 0.12 : 0.5,
+      floatingActionButton: _PillFab(
+        onPressed: widget.onToggleRunning,
+        icon: Icon(
+          widget.running ? Icons.pause : Icons.play_arrow,
+          color: scheme.onPrimary,
+          size: 22,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: widget.onToggleRunning,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Container(
-                  height: 40,
-                  width: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    widget.running ? Icons.pause : Icons.play_arrow,
-                    color: scheme.onPrimary,
-                    size: 22,
-                  ),
-                ),
-              ),
-              if (widget.running) ...[
-                Text(
-                  '01:23:45',
-                  style: _numStyle(context, 15, color: scheme.onSurface),
-                ),
-                const SizedBox(width: 20),
-              ],
-            ],
-          ),
-        ),
+        label: widget.running
+            ? Text(
+                '01:23:45',
+                style: _numStyle(context, 15, color: scheme.onSurface),
+              )
+            : const SizedBox.shrink(),
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -1187,6 +1208,18 @@ class _ProxiesPageState extends State<_ProxiesPage> {
           icon: const Icon(Icons.sort),
         ),
       ],
+      floatingActionButton: _PillFab(
+        onPressed: () {},
+        icon: Icon(Icons.network_ping, color: scheme.onPrimary, size: 20),
+        label: Text(
+          '延迟测试',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: scheme.onSurface,
+          ),
+        ),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1387,10 +1420,17 @@ class _ProfilesPageState extends State<_ProfilesPage> {
           icon: const Icon(Icons.add),
         ),
       ],
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: _PillFab(
         onPressed: () {},
-        icon: const Icon(Icons.add),
-        label: const Text('添加配置'),
+        icon: Icon(Icons.add, color: scheme.onPrimary, size: 22),
+        label: Text(
+          '添加配置',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: scheme.onSurface,
+          ),
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
