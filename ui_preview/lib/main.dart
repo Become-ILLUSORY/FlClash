@@ -2,14 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import 'mono_theme.dart';
+import 'app_theme.dart';
 
-/// FlClash 黑白 UI 预览（仅供审批，不是正式版）
+/// FlClash UI 预览（仅供审批，不是正式版）
 ///
 /// - 布局、导航、卡片结构沿用原版：桌面左侧栏 + 主面板，
 ///   手机（宽度 ≤ 600）底部导航，仪表盘卡片顺序与原版默认一致。
-/// - 唯一的设计变更：整套配色换成黑白灰阶（见 mono_theme.dart），
-///   去掉莫奈动态取色与主题色选择。
+/// - 设计变更：去掉莫奈动态取色，换成三套固定配色（见 app_theme.dart），
+///   主题只剩配色方案 + 自动/浅色/深色。
 /// - 数据为演示数据，按钮可点、开关可拨、页面可切换，
 ///   但不连接任何真实核心。正式版仍面向 macOS / Android / Linux，
 ///   Web 只是预览载体。
@@ -18,6 +18,7 @@ import 'mono_theme.dart';
 ///   ?theme=dark|light   初始浅/深色
 ///   ?page=dashboard|proxies|profiles|requests|connections|tools|theme
 ///   ?frame=mobile|desktop  强制手机/桌面外框
+///   ?palette=teal|navy|violet  配色方案（黛青/藏蓝朱红/紫藤）
 void main() {
   final params = Uri.base.queryParameters;
   runApp(PreviewApp(params: params));
@@ -59,6 +60,7 @@ class PreviewApp extends StatefulWidget {
 
 class _PreviewAppState extends State<PreviewApp> {
   late ThemeMode _themeMode;
+  late AppPalette _palette;
   late _Page _page;
   bool _inThemePage = false;
   // null = 跟随窗口宽度；true = 强制手机外框；false = 强制桌面外框
@@ -71,6 +73,10 @@ class _PreviewAppState extends State<PreviewApp> {
     _themeMode = widget.params['theme'] == 'dark'
         ? ThemeMode.dark
         : ThemeMode.light;
+    _palette = AppPalette.values.firstWhere(
+      (p) => p.name == widget.params['palette'],
+      orElse: () => AppPalette.teal,
+    );
     final pageName = widget.params['page'];
     if (pageName == 'theme') {
       _page = _Page.tools;
@@ -96,11 +102,11 @@ class _PreviewAppState extends State<PreviewApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'FlClash 黑白 UI 预览',
+      title: 'FlClash UI 预览',
       debugShowCheckedModeBanner: false,
       themeMode: _themeMode,
-      theme: MonoTheme.light(fontFamily: _font),
-      darkTheme: MonoTheme.dark(fontFamily: _font),
+      theme: AppTheme.light(_palette, fontFamily: _font),
+      darkTheme: AppTheme.dark(_palette, fontFamily: _font),
       home: Builder(
         builder: (context) {
           final scheme = Theme.of(context).colorScheme;
@@ -110,6 +116,8 @@ class _PreviewAppState extends State<PreviewApp> {
               children: [
                 _PreviewBar(
                   themeMode: _themeMode,
+                  palette: _palette,
+                  onPaletteChanged: (p) => setState(() => _palette = p),
                   forceMobile: _forceMobile,
                   onThemeChanged: (mode) => setState(() => _themeMode = mode),
                   onFrameChanged: (v) => setState(() => _forceMobile = v),
@@ -151,6 +159,8 @@ class _PreviewAppState extends State<PreviewApp> {
   Widget _pageBody() {
     if (_inThemePage) {
       return _ThemePage(
+        palette: _palette,
+        onPaletteChanged: (p) => setState(() => _palette = p),
         themeMode: _themeMode,
         onThemeChanged: (mode) => setState(() => _themeMode = mode),
         onBack: () => setState(() => _inThemePage = false),
@@ -241,8 +251,19 @@ class _AppLogo extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: scheme.primary,
-        borderRadius: BorderRadius.circular(12),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [scheme.primary, scheme.secondary],
+        ),
+        borderRadius: BorderRadius.circular(13),
+        boxShadow: [
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: 0.35),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       alignment: Alignment.center,
       child: Icon(Icons.flight, color: scheme.onPrimary, size: 24),
@@ -254,12 +275,16 @@ class _AppLogo extends StatelessWidget {
 class _PreviewBar extends StatelessWidget {
   const _PreviewBar({
     required this.themeMode,
+    required this.palette,
+    required this.onPaletteChanged,
     required this.forceMobile,
     required this.onThemeChanged,
     required this.onFrameChanged,
   });
 
   final ThemeMode themeMode;
+  final AppPalette palette;
+  final ValueChanged<AppPalette> onPaletteChanged;
   final bool? forceMobile;
   final ValueChanged<ThemeMode> onThemeChanged;
   final ValueChanged<bool?> onFrameChanged;
@@ -284,7 +309,7 @@ class _PreviewBar extends StatelessWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              'FlClash 黑白 UI 预览 · 演示数据',
+              '预览 · ${palette.label}',
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 13,
@@ -294,6 +319,8 @@ class _PreviewBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
+          _PaletteDots(palette: palette, onChanged: onPaletteChanged),
+          const SizedBox(width: 10),
           _BarToggle(
             options: const ['浅色', '深色'],
             selected: themeMode == ThemeMode.dark ? 1 : 0,
@@ -308,6 +335,55 @@ class _PreviewBar extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// 预览条上的配色切换：三个渐变圆点，选中带描边圈。
+class _PaletteDots extends StatelessWidget {
+  const _PaletteDots({required this.palette, required this.onChanged});
+
+  final AppPalette palette;
+  final ValueChanged<AppPalette> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final p in AppPalette.values) ...[
+          Tooltip(
+            message: p.label,
+            child: GestureDetector(
+              onTap: () => onChanged(p),
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppTheme.scheme(p, brightness).primary,
+                      AppTheme.scheme(p, brightness).secondary,
+                    ],
+                  ),
+                  border: Border.all(
+                    color: p == palette
+                        ? scheme.onSurface
+                        : scheme.outlineVariant,
+                    width: p == palette ? 2 : 1,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
+      ],
     );
   }
 }
@@ -397,7 +473,8 @@ class _PageScaffold extends StatelessWidget {
   }
 }
 
-/// 原版 CommonCard 的黑白版本：白/黑底 + 细描边，选中时描边变主色并加粗。
+/// 原版 CommonCard 的新版：卡面比背景亮一档 + 细描边 + 柔和阴影，
+/// 选中时描边变主色并加粗。
 class _Card extends StatelessWidget {
   const _Card({
     required this.child,
@@ -432,7 +509,7 @@ class _Card extends StatelessWidget {
           Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+                Icon(icon, size: 18, color: scheme.primary),
                 const SizedBox(width: 8),
               ],
               Expanded(
@@ -454,9 +531,14 @@ class _Card extends StatelessWidget {
       ],
     );
     final card = Material(
-      color: scheme.surface,
+      // 浅色卡面最亮、深色卡面比背景亮一档，层次才立得起来
+      color: scheme.brightness == Brightness.light
+          ? scheme.surfaceContainerLowest
+          : scheme.surfaceContainerLow,
+      elevation: scheme.brightness == Brightness.light ? 1 : 0,
+      shadowColor: scheme.primary.withValues(alpha: 0.14),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         side: BorderSide(
           color: selected ? scheme.primary : scheme.outlineVariant,
           width: selected ? 1.6 : 1,
@@ -657,7 +739,7 @@ class _DashboardPageState extends State<_DashboardPage> {
                 width: 8,
                 height: 8,
                 decoration: BoxDecoration(
-                  color: scheme.primary,
+                  color: SemanticColors.success(scheme.brightness),
                   shape: BoxShape.circle,
                 ),
               ),
@@ -786,11 +868,19 @@ class _CoreStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final success = SemanticColors.success(scheme.brightness);
     return Container(
       margin: const EdgeInsets.only(right: 4),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: running ? scheme.primary : scheme.surfaceContainerHighest,
+        color: running
+            ? success.withValues(alpha: 0.14)
+            : scheme.surfaceContainerHighest,
+        border: Border.all(
+          color: running
+              ? success.withValues(alpha: 0.35)
+              : scheme.outlineVariant,
+        ),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
@@ -800,7 +890,7 @@ class _CoreStatusPill extends StatelessWidget {
             width: 7,
             height: 7,
             decoration: BoxDecoration(
-              color: running ? scheme.onPrimary : scheme.onSurfaceVariant,
+              color: running ? success : scheme.onSurfaceVariant,
               shape: BoxShape.circle,
             ),
           ),
@@ -810,7 +900,7 @@ class _CoreStatusPill extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: running ? scheme.onPrimary : scheme.onSurfaceVariant,
+              color: running ? success : scheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -874,7 +964,8 @@ class _NetworkSpeedCard extends StatelessWidget {
                     ? const [2, 3.2, 2.6, 4.8, 4.1, 6.2, 5.4, 7.8, 6.9, 8.42]
                     : const [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
                 line: scheme.primary,
-                fill: scheme.primary.withValues(alpha: 0.08),
+                lineEnd: scheme.secondary,
+                fill: scheme.primary.withValues(alpha: 0.12),
               ),
             ),
           ),
@@ -888,11 +979,13 @@ class _SparklinePainter extends CustomPainter {
   _SparklinePainter({
     required this.values,
     required this.line,
+    required this.lineEnd,
     required this.fill,
   });
 
   final List<double> values;
   final Color line;
+  final Color lineEnd;
   final Color fill;
 
   @override
@@ -922,16 +1015,18 @@ class _SparklinePainter extends CustomPainter {
     canvas.drawPath(
       path,
       Paint()
-        ..color = line
+        ..shader = LinearGradient(
+          colors: [line, lineEnd],
+        ).createShader(Offset.zero & size)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
+        ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round,
     );
   }
 
   @override
   bool shouldRepaint(_SparklinePainter old) =>
-      old.values != values || old.line != line;
+      old.values != values || old.line != line || old.lineEnd != lineEnd;
 }
 
 class _DonutPainter extends CustomPainter {
@@ -1129,14 +1224,14 @@ class _ProxiesPageState extends State<_ProxiesPage> {
   Widget _nodeCard(_ProxyNode node) {
     final scheme = Theme.of(context).colorScheme;
     final selected = _selected == node.name;
-    // 延迟灰阶：<80 主色，<160 次级灰，其余更浅；超时用删除线文案
+    // 延迟语义色（调过的柔和色）：<80 绿，<160 琥珀，其余红；超时删除线
     final delayColor = node.delay == null
-        ? scheme.onSurfaceVariant
+        ? SemanticColors.danger(scheme.brightness)
         : node.delay! < 80
-        ? scheme.onSurface
+        ? SemanticColors.success(scheme.brightness)
         : node.delay! < 160
-        ? scheme.onSurfaceVariant
-        : scheme.onSurfaceVariant.withValues(alpha: 0.65);
+        ? SemanticColors.warning(scheme.brightness)
+        : SemanticColors.danger(scheme.brightness);
     return _Card(
       selected: selected,
       onTap: () => setState(() => _selected = node.name),
@@ -1550,7 +1645,12 @@ class _ToolsPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           _toolGroup(context, [
-            _ToolItem(Icons.palette_outlined, '主题', '黑白 · 跟随系统', onOpenTheme),
+            _ToolItem(
+              Icons.palette_outlined,
+              '主题',
+              '配色方案 · 自动/浅色/深色',
+              onOpenTheme,
+            ),
             _ToolItem(Icons.tune, '应用设置', '语言、启动、更新', () {}),
             _ToolItem(Icons.backup_outlined, '备份与恢复', 'WebDAV 同步', () {}),
           ]),
@@ -1568,7 +1668,7 @@ class _ToolsPage extends StatelessWidget {
           ]),
           const SizedBox(height: 14),
           _toolGroup(context, [
-            _ToolItem(Icons.info_outline, '关于', 'FlClash · 黑白版预览', () {}),
+            _ToolItem(Icons.info_outline, '关于', 'FlClash · 新主题预览', () {}),
           ]),
         ],
       ),
@@ -1621,17 +1721,22 @@ class _ToolItem {
 }
 
 // ---------------------------------------------------------------------------
-// 主题页：去掉莫奈之后，设置只剩模式与文字大小
-// 原版的「主题色」色盘、「配色风格」选择、自定义颜色全部移除
+// 主题页：去掉莫奈之后，设置只剩配色方案、模式与文字大小
+// 原版的「主题色」色盘、「配色风格」选择、自定义颜色全部移除，
+// 换成三套固定配色，不跟随壁纸/系统取色
 // ---------------------------------------------------------------------------
 
 class _ThemePage extends StatefulWidget {
   const _ThemePage({
+    required this.palette,
+    required this.onPaletteChanged,
     required this.themeMode,
     required this.onThemeChanged,
     required this.onBack,
   });
 
+  final AppPalette palette;
+  final ValueChanged<AppPalette> onPaletteChanged;
   final ThemeMode themeMode;
   final ValueChanged<ThemeMode> onThemeChanged;
   final VoidCallback onBack;
@@ -1668,58 +1773,12 @@ class _ThemePageState extends State<_ThemePage> {
             ],
           ),
           const SizedBox(height: 24),
-          _SectionHeader(icon: Icons.contrast, label: '配色'),
+          _SectionHeader(icon: Icons.palette_outlined, label: '配色方案'),
           const SizedBox(height: 12),
-          _Card(
-            child: Row(
-              children: [
-                // 黑白两色块就是全部配色说明
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: scheme.outlineVariant),
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF000000), Color(0xFFFFFFFF)],
-                      stops: [0.5, 0.5],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        '黑白',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '浅色纯白底、深色纯黑底，不再跟随壁纸取色',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: BoxDecoration(
-                    color: scheme.primary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.check, size: 13, color: scheme.onPrimary),
-                ),
-              ],
-            ),
-          ),
+          for (final palette in AppPalette.values) ...[
+            _paletteCard(palette),
+            const SizedBox(height: 10),
+          ],
           const SizedBox(height: 24),
           _SectionHeader(icon: Icons.text_fields, label: '文字大小'),
           const SizedBox(height: 12),
@@ -1754,9 +1813,73 @@ class _ThemePageState extends State<_ThemePage> {
           const SizedBox(height: 16),
           Text(
             '说明：原版的主题色色盘与配色风格（莫奈取色）已移除，'
-            '深色模式固定为纯黑背景，原「纯黑模式」开关随之取消。',
+            '配色固定为上面三套，不再跟随壁纸变化；'
+            '深色背景带色相，不再是纯黑，原「纯黑模式」开关随之取消。',
             style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _paletteCard(AppPalette palette) {
+    final scheme = Theme.of(context).colorScheme;
+    final selected = widget.palette == palette;
+    final light = AppTheme.scheme(palette, Brightness.light);
+    final dark = AppTheme.scheme(palette, Brightness.dark);
+    Widget swatch(Color color) => Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+    );
+    return _Card(
+      selected: selected,
+      onTap: () => widget.onPaletteChanged(palette),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          // 主色 / 辅色 / 深色背景 三个色点就是这套配色的全部说明
+          swatch(light.primary),
+          const SizedBox(width: 6),
+          swatch(light.secondary),
+          const SizedBox(width: 6),
+          swatch(dark.surface),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  palette.label,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  palette.description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (selected)
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: scheme.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.check, size: 13, color: scheme.onPrimary),
+            ),
         ],
       ),
     );

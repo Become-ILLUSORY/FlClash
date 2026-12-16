@@ -1,4 +1,4 @@
-# FlClash 黑白 UI 预览
+# FlClash UI 预览
 
 仅供 UI 审批的独立 Flutter 工程。Web 只是预览载体，正式版仍面向
 macOS / Android / Linux，不做 Web 版。
@@ -13,15 +13,19 @@ macOS / Android / Linux，不做 Web 版。
 
 - **删除莫奈风格**：去掉 `dynamic_color` 壁纸/系统动态取色、
   `ColorScheme.fromSeed` 种子色生成、`DynamicSchemeVariant` 配色风格、
-  主题色色盘与自定义颜色。
-- **黑就是黑，白就是白**：整套配色只有灰阶。浅色纯白底 `#FFFFFF`，
-  深色纯黑底 `#000000`（原「纯黑模式」开关取消，深色即纯黑）。
-- **主题设置只剩三档**：自动（跟随系统）/ 浅色 / 深色，外加文字大小。
-- 层级靠明度差 + 细描边表达；选中/激活态用反色
-  （浅色黑底白字、深色白底黑字），这是唯一的强调手段。
-- 延迟、状态、错误也不引入红绿等语义色，靠灰阶深浅、文案和图标区分。
+  主题色色盘与自定义颜色。不要莫奈 ≠ 不要颜色。
+- **三套固定配色**（不随壁纸/系统变化），每套含浅/深两版：
+  - 黛青：青绿主色 + 琥珀辅色
+  - 藏蓝·朱红：藏蓝主色 + 朱红辅色 + 米白纸面
+  - 紫藤：紫主色 + 薄荷辅色
+- 背景不用纯黑纯白：浅色是带色温的纸面，深色是带色相的墨色，
+  卡面与背景差一档明度，层级靠明度 + 细描边 + 柔和阴影。
+- 强调只用主色/辅色：选中态、开关、图表渐变、启动按钮；
+  延迟/状态用调过的柔和语义色（绿/琥珀/红），不用生色。
+- **主题设置只剩**：配色方案（三选一）+ 自动（跟随系统）/浅色/深色
+  + 文字大小。原「纯黑模式」开关取消。
 
-主题定义在 `lib/mono_theme.dart`，不依赖预览工程代码，
+主题定义在 `lib/app_theme.dart`，不依赖预览工程代码，
 定稿后直接移入主工程 `lib/common/` 使用。
 
 ## 运行预览
@@ -29,26 +33,32 @@ macOS / Android / Linux，不做 Web 版。
 ```bash
 cd ui_preview
 flutter run -d chrome
-# 或构建静态文件后用任意静态服务器打开 build/web
-flutter build web --release
 ```
 
-预览页顶部有一条控制条（不属于 App 设计），可切换浅/深色与桌面/手机外框。
-也可用 URL 参数定位：`?theme=dark&page=proxies&frame=mobile`，
-page 可选 dashboard / proxies / profiles / requests / connections /
-tools / theme。
+URL 参数方便定位截图：`?theme=light|dark`、`?palette=teal|navy|violet`、
+`?page=dashboard|proxies|profiles|requests|connections|tools|theme`、
+`?frame=mobile|desktop`。顶部控制条（配色圆点/浅深/桌面手机）是预览专用，
+不属于 App 设计。
 
-## 定稿后的移植清单（审批通过再做）
+## 截图
 
-1. `lib/mono_theme.dart` 移入主工程，`application.dart` 改用
-   `MonoTheme.light()/dark()`，`themeMode` 沿用现有设置（自动/浅/深）。
-2. 删除 `dynamic_color`、`material_color_utilities` 依赖，
-   以及 `state.dart` 里取系统色板的代码。
-3. `ThemeProps` 删除 `primaryColor` / `primaryColors` /
-   `schemeVariant` / `pureBlack` 字段（含 freezed 生成代码与旧配置迁移：
-   读到旧字段直接忽略）。
-4. 主题设置页删除色盘与配色风格选择，只留模式与文字大小。
-5. 全局排查写死的彩色（图表、状态色、节点延迟色等），
-   统一收敛到灰阶或 `colorScheme` 角色色。
-6. macOS / Android / Linux 三端构建验证，重点看侧栏、底栏、
-   FAB、开关、选中卡片在浅/深两套下的对比度。
+`flutter test --update-goldens test/screenshot_test.dart` 生成
+`test/goldens/` 下三套配色的审批图，同时是视觉回归基线。
+
+## 云端编译
+
+`.github/workflows/ui-preview.yaml`：推送到 `ui/monochrome-preview`
+分支自动触发，Flutter SDK / pub / 构建产物三层缓存，
+产物为 Web 静态文件 + 截图两个 artifact。
+
+## 审批通过后的移植清单（未实施）
+
+1. `lib/app_theme.dart` 移入主工程，`application.dart` 改用
+   `AppTheme.light()/dark()`，`themeMode` 沿用现有设置（自动/浅/深）。
+2. 删除 `dynamic_color`、`material_color_utilities` 依赖与
+   `state.dart` 的系统取色、`providers/state.dart` 的种子色生成。
+3. `ThemeProps` 删除 `primaryColor`/`primaryColors`/`schemeVariant`/
+   `pureBlack`，新增配色方案字段，旧配置字段安全忽略。
+4. 主题页简化为配色方案 + 模式 + 文字大小。
+5. 收敛写死彩色：延迟色、日志级别色、核心状态 pill、柱状图、
+   扫码页、备份状态，统一走主题色与语义色。

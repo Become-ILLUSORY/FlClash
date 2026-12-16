@@ -1,6 +1,6 @@
 name: UI Preview (Web)
 
-# 黑白 UI 预览的云端编译：本地下载 Flutter 太慢，统一走 Actions。
+# UI 预览的云端编译：本地下载 Flutter 太慢，统一走 Actions。
 # 产物：flclash-ui-preview-web（build/web 静态文件，解压后用静态服务器打开）
 #       flclash-ui-preview-screenshots（审批截图）
 # 正式版仍面向 macOS / Android / Linux，Web 只是预览载体。
