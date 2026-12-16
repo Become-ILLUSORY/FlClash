@@ -9,21 +9,20 @@ macOS / Android / Linux，不做 Web 版。
 
 ## 设计变更（相对原版）
 
-只改配色体系，不改布局：
+只改设计语言，不改布局。迭代记录：纯黑白版太阴间被否；三套粉彩配色
+仍是 Material 3 莫奈语言被否。当前方向：
 
-- **删除莫奈风格**：去掉 `dynamic_color` 壁纸/系统动态取色、
-  `ColorScheme.fromSeed` 种子色生成、`DynamicSchemeVariant` 配色风格、
-  主题色色盘与自定义颜色。不要莫奈 ≠ 不要颜色。
-- **三套固定配色**（不随壁纸/系统变化），每套含浅/深两版：
-  - 黛青：青绿主色 + 琥珀辅色
-  - 藏蓝·朱红：藏蓝主色 + 朱红辅色 + 米白纸面
-  - 紫藤：紫主色 + 薄荷辅色
-- 背景不用纯黑纯白：浅色是带色温的纸面，深色是带色相的墨色，
-  卡面与背景差一档明度，层级靠明度 + 细描边 + 柔和阴影。
-- 强调只用主色/辅色：选中态、开关、图表渐变、启动按钮；
-  延迟/状态用调过的柔和语义色（绿/琥珀/红），不用生色。
-- **主题设置只剩**：配色方案（三选一）+ 自动（跟随系统）/浅色/深色
-  + 文字大小。原「纯黑模式」开关取消。
+- **删除莫奈**：去掉 `dynamic_color` 壁纸/系统动态取色、种子色生成、
+  `DynamicSchemeVariant` 配色风格、主题色色盘与自定义颜色。
+- **拆掉 M3 粉彩语言**：无粉彩容器、无药丸导航指示器、无大圆角、
+  无阴影堆叠。扁平 + 1px 发丝线边框 + 小圆角（卡片 10、按钮 8）。
+- **黑白灰 + 单强调色**：背景/卡面/边框全中性灰阶；强调色只出现在
+  开关、选中标记、图表线、链接。选中态靠加粗 + 强调色小标记，
+  分组标签选中为黑底白字，启动按钮黑白反色。
+- 强调色三选一：电光蓝 / 国际橙 / 青柠（浅/深各一档保证对比度）。
+- 延迟/状态用小面积柔和语义色（绿/琥珀/红）。
+- **主题设置只剩**：强调色 + 自动（跟随系统）/浅色/深色 + 文字大小。
+  原「纯黑模式」开关取消。
 
 主题定义在 `lib/app_theme.dart`，不依赖预览工程代码，
 定稿后直接移入主工程 `lib/common/` 使用。
@@ -35,15 +34,14 @@ cd ui_preview
 flutter run -d chrome
 ```
 
-URL 参数方便定位截图：`?theme=light|dark`、`?palette=teal|navy|violet`、
+URL 参数：`?theme=light|dark`、`?accent=blue|orange|lime`、
 `?page=dashboard|proxies|profiles|requests|connections|tools|theme`、
-`?frame=mobile|desktop`。顶部控制条（配色圆点/浅深/桌面手机）是预览专用，
-不属于 App 设计。
+`?frame=mobile|desktop`。顶部控制条是预览专用，不属于 App 设计。
 
 ## 截图
 
 `flutter test --update-goldens test/screenshot_test.dart` 生成
-`test/goldens/` 下三套配色的审批图，同时是视觉回归基线。
+`test/goldens/` 下审批图，同时是视觉回归基线。
 
 ## 云端编译
 
@@ -58,7 +56,8 @@ URL 参数方便定位截图：`?theme=light|dark`、`?palette=teal|navy|violet`
 2. 删除 `dynamic_color`、`material_color_utilities` 依赖与
    `state.dart` 的系统取色、`providers/state.dart` 的种子色生成。
 3. `ThemeProps` 删除 `primaryColor`/`primaryColors`/`schemeVariant`/
-   `pureBlack`，新增配色方案字段，旧配置字段安全忽略。
-4. 主题页简化为配色方案 + 模式 + 文字大小。
+   `pureBlack`，新增强调色字段，旧配置字段安全忽略。
+4. 主题页简化为强调色 + 模式 + 文字大小；导航/卡片/标签按新语言收敛
+   （去药丸指示器、圆角与边框统一）。
 5. 收敛写死彩色：延迟色、日志级别色、核心状态 pill、柱状图、
    扫码页、备份状态，统一走主题色与语义色。

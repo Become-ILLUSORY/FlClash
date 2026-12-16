@@ -57,64 +57,69 @@ void main() {
     );
   }
 
-  testWidgets('teal desktop light dashboard', (tester) async {
-    await shot(tester, 'teal-desktop-light-dashboard', const Size(1440, 900), {
+  testWidgets('blue-desktop-light-dashboard', (tester) async {
+    await shot(tester, 'blue-desktop-light-dashboard', const Size(1440, 900), {
       'theme': 'light',
-      'palette': 'teal',
+      'accent': 'blue',
       'page': 'dashboard',
       'frame': 'desktop',
     });
   });
 
-  testWidgets('teal desktop dark dashboard', (tester) async {
-    await shot(tester, 'teal-desktop-dark-dashboard', const Size(1440, 900), {
+  testWidgets('blue-desktop-dark-dashboard', (tester) async {
+    await shot(tester, 'blue-desktop-dark-dashboard', const Size(1440, 900), {
       'theme': 'dark',
-      'palette': 'teal',
+      'accent': 'blue',
       'page': 'dashboard',
       'frame': 'desktop',
     });
   });
 
-  testWidgets('navy desktop light dashboard', (tester) async {
-    await shot(tester, 'navy-desktop-light-dashboard', const Size(1440, 900), {
-      'theme': 'light',
-      'palette': 'navy',
-      'page': 'dashboard',
-      'frame': 'desktop',
-    });
+  testWidgets('orange-desktop-light-dashboard', (tester) async {
+    await shot(
+      tester,
+      'orange-desktop-light-dashboard',
+      const Size(1440, 900),
+      {
+        'theme': 'light',
+        'accent': 'orange',
+        'page': 'dashboard',
+        'frame': 'desktop',
+      },
+    );
   });
 
-  testWidgets('violet desktop dark dashboard', (tester) async {
-    await shot(tester, 'violet-desktop-dark-dashboard', const Size(1440, 900), {
+  testWidgets('lime-desktop-dark-dashboard', (tester) async {
+    await shot(tester, 'lime-desktop-dark-dashboard', const Size(1440, 900), {
       'theme': 'dark',
-      'palette': 'violet',
+      'accent': 'lime',
       'page': 'dashboard',
       'frame': 'desktop',
     });
   });
 
-  testWidgets('teal desktop light proxies', (tester) async {
-    await shot(tester, 'teal-desktop-light-proxies', const Size(1440, 900), {
+  testWidgets('blue-desktop-light-proxies', (tester) async {
+    await shot(tester, 'blue-desktop-light-proxies', const Size(1440, 900), {
       'theme': 'light',
-      'palette': 'teal',
+      'accent': 'blue',
       'page': 'proxies',
       'frame': 'desktop',
     });
   });
 
-  testWidgets('teal mobile dark dashboard', (tester) async {
-    await shot(tester, 'teal-mobile-dark-dashboard', const Size(420, 880), {
+  testWidgets('blue-mobile-dark-dashboard', (tester) async {
+    await shot(tester, 'blue-mobile-dark-dashboard', const Size(420, 880), {
       'theme': 'dark',
-      'palette': 'teal',
+      'accent': 'blue',
       'page': 'dashboard',
       'frame': 'mobile',
     });
   });
 
-  testWidgets('teal mobile light theme', (tester) async {
-    await shot(tester, 'teal-mobile-light-theme', const Size(420, 880), {
+  testWidgets('blue-mobile-light-theme', (tester) async {
+    await shot(tester, 'blue-mobile-light-theme', const Size(420, 880), {
       'theme': 'light',
-      'palette': 'teal',
+      'accent': 'blue',
       'page': 'theme',
       'frame': 'mobile',
     });
