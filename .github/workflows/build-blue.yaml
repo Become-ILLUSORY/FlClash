@@ -5,6 +5,10 @@ name: Build Blue (macOS/Android/Linux)
 
 on:
   workflow_dispatch:
+  # workflow_dispatch 要求文件在默认分支，合并前用改动本文件推送触发
+  push:
+    branches: [ui/monochrome-preview]
+    paths: ['.github/workflows/build-blue.yaml']
 
 permissions:
   contents: read
