@@ -1,0 +1,28 @@
+name: flclash_ui_preview
+description: FlClash 黑白 UI 预览（仅供审批，Web 只是预览载体，正式版面向 macOS / Android / Linux）
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: '>=3.8.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  fonts:
+    # 预览专用子集字体：只包含预览文案用到的汉字，
+    # 保证在没有中文字体的浏览器里也不出豆腐块。
+    # 正式版使用系统字体，不需要这个文件。
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC-subset.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf

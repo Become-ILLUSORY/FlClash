@@ -1,0 +1,75 @@
+name: UI Preview (Web)
+
+# 黑白 UI 预览的云端编译：本地下载 Flutter 太慢，统一走 Actions。
+# 产物：flclash-ui-preview-web（build/web 静态文件，解压后用静态服务器打开）
+#       flclash-ui-preview-screenshots（审批截图）
+# 正式版仍面向 macOS / Android / Linux，Web 只是预览载体。
+
+on:
+  push:
+    branches:
+      - ui/monochrome-preview
+    paths:
+      - 'ui_preview/**'
+      - '.github/workflows/ui-preview.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui_preview
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Flutter SDK + pub 依赖缓存（与主工程 build.yaml 同版本）
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.35.7
+          channel: stable
+          cache: true
+          pub-cache: true
+
+      # 增量构建缓存：.dart_tool 与 build 目录，源码不变时直接复用
+      - name: Cache build outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ui_preview/.dart_tool
+            ui_preview/build
+          key: ui-preview-build-${{ runner.os }}-${{ hashFiles('ui_preview/pubspec.yaml', 'ui_preview/lib/**', 'ui_preview/web/**') }}
+          restore-keys: |
+            ui-preview-build-${{ runner.os }}-
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build web preview
+        run: flutter build web --release --no-web-resources-cdn
+
+      - name: Upload web preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: flclash-ui-preview-web
+          path: ui_preview/build/web
+          retention-days: 30
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: flclash-ui-preview-screenshots
+          path: ui_preview/test/goldens
+          retention-days: 30
