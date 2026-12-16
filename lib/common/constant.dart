@@ -99,8 +99,6 @@ const proxiesListStoreKey = PageStorageKey<String>('proxies_list');
 const toolsStoreKey = PageStorageKey<String>('tools');
 const profilesStoreKey = PageStorageKey<String>('profiles');
 
-const defaultPrimaryColor = 0xFF03A9F4;
-
 double getWidgetHeight(num lines) {
   final space = 14.mAp;
   return max(lines * (80.ap + space) - space, 0);
@@ -111,16 +109,6 @@ const maxLength = 1000;
 final mainIsolate = 'FlClashMainIsolate';
 
 final serviceIsolate = 'FlClashServiceIsolate';
-
-const defaultPrimaryColors = [
-  0xFF795548,
-  defaultPrimaryColor,
-  0xFFFFFF00,
-  0XFFBBC9CC,
-  0XFFABD397,
-  0XFFD8C0C3,
-  0XFF665390,
-];
 
 const scriptTemplate = '''
 const main = (config) => {

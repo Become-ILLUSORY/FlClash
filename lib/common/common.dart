@@ -1,4 +1,5 @@
 export 'app_localizations.dart';
+export 'app_theme.dart';
 export 'cache.dart';
 export 'color.dart';
 export 'compute.dart';

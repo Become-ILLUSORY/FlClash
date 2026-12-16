@@ -21,9 +21,9 @@ class Utils {
 
   Color? getDelayColor(int? delay) {
     if (delay == null) return null;
-    if (delay < 0) return Colors.red;
-    if (delay < 600) return Colors.green;
-    return const Color(0xFFC57F0A);
+    if (delay < 0) return const Color(0xFFDC2626);
+    if (delay < 600) return const Color(0xFF16A34A);
+    return const Color(0xFFD97706);
   }
 
   String get id {

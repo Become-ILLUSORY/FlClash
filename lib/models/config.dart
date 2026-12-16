@@ -34,7 +34,7 @@ const defaultNetworkProps = NetworkProps();
 const defaultProxiesStyleProps = ProxiesStyleProps();
 const defaultWindowProps = WindowProps();
 const defaultAccessControlProps = AccessControlProps();
-final defaultThemeProps = ThemeProps(primaryColor: defaultPrimaryColor);
+final defaultThemeProps = ThemeProps();
 
 const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.networkSpeed,
@@ -200,12 +200,10 @@ abstract class TextScale with _$TextScale {
 
 @freezed
 abstract class ThemeProps with _$ThemeProps {
+  // 只剩模式与文字大小：配色固定为电光蓝，不再有主题色/配色风格/纯黑开关。
+  // 旧版本配置里的 primaryColor 等字段会被 JSON 解析安全忽略。
   const factory ThemeProps({
-    int? primaryColor,
-    @Default(defaultPrimaryColors) List<int> primaryColors,
     @Default(ThemeMode.system) ThemeMode themeMode,
-    @Default(DynamicSchemeVariant.vibrant) DynamicSchemeVariant schemeVariant,
-    @Default(false) bool pureBlack,
     @Default(TextScale()) TextScale textScale,
   }) = _ThemeProps;
 

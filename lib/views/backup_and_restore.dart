@@ -216,8 +216,8 @@ class BackupAndRestore extends ConsumerWidget {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: snapshot.data == true
-                                          ? Colors.green
-                                          : Colors.red,
+                                          ? const Color(0xFF16A34A)
+                                          : const Color(0xFFDC2626),
                                     ),
                                     width: 12,
                                     height: 12,

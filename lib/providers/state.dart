@@ -1,4 +1,3 @@
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -512,6 +511,8 @@ VM3<bool, int, bool> checkIp(Ref ref) {
   return VM3(isInit, checkIpNum, containsDetection);
 }
 
+/// 固定配色：不再跟随壁纸/系统取色，也不接受自定义种子色。
+/// 参数保留是为了兼容已生成的 provider 签名，color/ignoreConfig 已忽略。
 @riverpod
 ColorScheme genColorScheme(
   Ref ref,
@@ -519,30 +520,7 @@ ColorScheme genColorScheme(
   Color? color,
   bool ignoreConfig = false,
 }) {
-  final vm2 = ref.watch(
-    themeSettingProvider.select(
-      (state) => VM2(state.primaryColor, state.schemeVariant),
-    ),
-  );
-  if (color == null && (ignoreConfig == true || vm2.a == null)) {
-    // if (globalState.corePalette != null) {
-    //   return globalState.corePalette!.toColorScheme(brightness: brightness);
-    // }
-    return ColorScheme.fromSeed(
-      seedColor:
-          globalState.corePalette
-              ?.toColorScheme(brightness: brightness)
-              .primary ??
-          globalState.accentColor,
-      brightness: brightness,
-      dynamicSchemeVariant: vm2.b,
-    );
-  }
-  return ColorScheme.fromSeed(
-    seedColor: color ?? Color(vm2.a!),
-    brightness: brightness,
-    dynamicSchemeVariant: vm2.b,
-  );
+  return AppTheme.scheme(brightness);
 }
 
 @riverpod
@@ -660,9 +638,8 @@ Profile? profile(Ref ref, int? profileId) {
 @riverpod
 OverwriteType overwriteType(Ref ref, int? profileId) {
   return ref.watch(
-    profileProvider(
-      profileId,
-    ).select((state) => state?.overwriteType ?? OverwriteType.standard),
+    profileProvider(profileId)
+        .select((state) => state?.overwriteType ?? OverwriteType.standard),
   );
 }
 

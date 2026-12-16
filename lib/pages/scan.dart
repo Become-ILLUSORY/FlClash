@@ -101,13 +101,13 @@ class _ScanPageState extends State<ScanPage> with WidgetsBindingObserver {
                       backgroundColor = Colors.black12;
                     case TorchState.on:
                       icon = const Icon(Icons.flash_on);
-                      backgroundColor = Colors.orange;
+                      backgroundColor = Theme.of(context).colorScheme.primary;
                     case TorchState.unavailable:
                       icon = const Icon(Icons.flash_off);
                       backgroundColor = Colors.transparent;
                     case TorchState.auto:
                       icon = const Icon(Icons.flash_auto);
-                      backgroundColor = Colors.orange;
+                      backgroundColor = Theme.of(context).colorScheme.primary;
                   }
                   return Container(
                     margin: const EdgeInsets.symmetric(horizontal: 8),

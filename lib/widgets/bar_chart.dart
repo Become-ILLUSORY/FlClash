@@ -9,10 +9,7 @@ class BarChartData {
   final double value;
   final String label;
 
-  const BarChartData({
-    required this.value,
-    required this.label,
-  });
+  const BarChartData({required this.value, required this.label});
 }
 
 class BarChart extends StatefulWidget {
@@ -62,21 +59,24 @@ class _BarChartState extends State<BarChart>
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (_, container) {
-      return AnimatedBuilder(
-        animation: _animationController,
-        builder: (context, child) {
-          return CustomPaint(
-            painter: BarChartPainter(
-              _oldData,
-              widget.data,
-              _animationController.value,
-            ),
-            size: Size(container.maxWidth, container.maxHeight),
-          );
-        },
-      );
-    });
+    return LayoutBuilder(
+      builder: (_, container) {
+        return AnimatedBuilder(
+          animation: _animationController,
+          builder: (context, child) {
+            return CustomPaint(
+              painter: BarChartPainter(
+                _oldData,
+                widget.data,
+                _animationController.value,
+                Theme.of(context).colorScheme.primary,
+              ),
+              size: Size(container.maxWidth, container.maxHeight),
+            );
+          },
+        );
+      },
+    );
   }
 }
 
@@ -84,23 +84,27 @@ class BarChartPainter extends CustomPainter {
   final List<BarChartData> oldData;
   final List<BarChartData> newData;
   final double progress;
+  final Color color;
 
-  BarChartPainter(this.oldData, this.newData, this.progress);
+  BarChartPainter(this.oldData, this.newData, this.progress, this.color);
 
   Map<String, Rect> getRectMap(List<BarChartData> dataList, Size size) {
     final spacing = size.width * 0.05;
     final maxBarWidth = 30;
     final barWidth =
         (size.width - spacing * (dataList.length - 1)) / dataList.length;
-    final maxValue =
-        dataList.fold(0.0, (max, item) => max > item.value ? max : item.value);
+    final maxValue = dataList.fold(
+      0.0,
+      (max, item) => max > item.value ? max : item.value,
+    );
     final rects = <String, Rect>{};
     for (int i = 0; i < dataList.length; i++) {
       final data = dataList[i];
       double barHeight = (data.value / maxValue) * size.height;
 
-      final adjustLeft =
-          barWidth > maxBarWidth ? (barWidth - maxBarWidth) / 2 : 0;
+      final adjustLeft = barWidth > maxBarWidth
+          ? (barWidth - maxBarWidth) / 2
+          : 0;
       double left = i * (barWidth + spacing) + adjustLeft;
       double top = size.height - barHeight;
       rects[data.label] = Rect.fromLTWH(
@@ -119,13 +123,14 @@ class BarChartPainter extends CustomPainter {
     final newRectMap = getRectMap(newData, size);
 
     final paint = Paint()
-      ..color = Colors.blue
+      ..color = color
       ..style = PaintingStyle.fill;
     final newRectEntries = newRectMap.entries.toList();
     for (int i = 0; i < newRectEntries.length; i++) {
       final newRectEntry = newRectEntries[i];
       final newRect = newRectEntry.value;
-      final oldRect = oldRectMap[newRectEntry.key] ??
+      final oldRect =
+          oldRectMap[newRectEntry.key] ??
           newRect.translate(newRect.left * (progress - 1), 0);
 
       final interpolatedRect = Rect.fromLTRB(
@@ -143,6 +148,7 @@ class BarChartPainter extends CustomPainter {
   bool shouldRepaint(BarChartPainter oldDelegate) {
     return oldDelegate.progress != progress ||
         oldDelegate.oldData != oldData ||
-        oldDelegate.newData != newData;
+        oldDelegate.newData != newData ||
+        oldDelegate.color != color;
   }
 }
