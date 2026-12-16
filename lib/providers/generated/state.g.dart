@@ -1871,12 +1871,20 @@ final class CheckIpProvider
 
 String _$checkIpHash() => r'7d8be66f0e8164bcf20c32659da2a4bea9893596';
 
+/// 固定配色：不再跟随壁纸/系统取色，也不接受自定义种子色。
+/// 参数保留是为了兼容已生成的 provider 签名，color/ignoreConfig 已忽略。
+
 @ProviderFor(genColorScheme)
 const genColorSchemeProvider = GenColorSchemeFamily._();
+
+/// 固定配色：不再跟随壁纸/系统取色，也不接受自定义种子色。
+/// 参数保留是为了兼容已生成的 provider 签名，color/ignoreConfig 已忽略。
 
 final class GenColorSchemeProvider
     extends $FunctionalProvider<ColorScheme, ColorScheme, ColorScheme>
     with $Provider<ColorScheme> {
+  /// 固定配色：不再跟随壁纸/系统取色，也不接受自定义种子色。
+  /// 参数保留是为了兼容已生成的 provider 签名，color/ignoreConfig 已忽略。
   const GenColorSchemeProvider._({
     required GenColorSchemeFamily super.from,
     required (Brightness, {Color? color, bool ignoreConfig}) super.argument,
@@ -1934,7 +1942,10 @@ final class GenColorSchemeProvider
   }
 }
 
-String _$genColorSchemeHash() => r'25f648db7c33ac00e7152f3d304da372a4de9fdd';
+String _$genColorSchemeHash() => r'a71526e04357274753437784064cbf87c88c6e8f';
+
+/// 固定配色：不再跟随壁纸/系统取色，也不接受自定义种子色。
+/// 参数保留是为了兼容已生成的 provider 签名，color/ignoreConfig 已忽略。
 
 final class GenColorSchemeFamily extends $Family
     with
@@ -1950,6 +1961,9 @@ final class GenColorSchemeFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
+
+  /// 固定配色：不再跟随壁纸/系统取色，也不接受自定义种子色。
+  /// 参数保留是为了兼容已生成的 provider 签名，color/ignoreConfig 已忽略。
 
   GenColorSchemeProvider call(
     Brightness brightness, {
